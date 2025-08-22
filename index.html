@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>To-Do App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: url('https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1600&q=80') no-repeat center center fixed;
+      background-size: cover;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      color: white;
+    }
+    .overlay {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.6); /* Dark overlay for readability */
+    }
+    .container {
+      position: relative;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 25px;
+      width: 450px;
+      border-radius: 10px;
+      box-shadow: 0px 0px 25px rgba(0, 191, 255, 0.9);
+      z-index: 1;
+      backdrop-filter: blur(6px);
+    }
+    h2 { text-align: center; margin-bottom: 20px; color: #00d4ff; }
+    label {
+      font-weight: bold;
+      display: block;
+      margin-top: 10px;
+      text-align: left;
+      color: white;
+    }
+    input {
+      padding: 10px;
+      margin: 5px 0;
+      width: 100%;
+      border: 1px solid #00d4ff;
+      border-radius: 6px;
+      background: rgba(0,0,0,0.4);
+      color: #00e5ff;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(40%) sepia(100%) saturate(500%) hue-rotate(180deg);
+      cursor: pointer;
+    }
+    button {
+      padding: 10px;
+      margin: 10px 5px 0 5px;
+      border: none;
+      border-radius: 6px;
+      font-size: 15px;
+      cursor: pointer;
+      color: white;
+    }
+    .save { background: #28a745; width: 48%; }
+    .view { background: #ffc107; color: black; width: 48%; }
+    button:hover { opacity: 0.85; }
+    .task {
+      background: rgba(0,0,0,0.6);
+      padding: 12px;
+      margin: 10px 0;
+      border-left: 4px solid #00c3ff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-radius: 3px;
+    }
+    .task.completed {
+      text-decoration: line-through;
+      color: #aaa;
+      border-left-color: #28a745;
+    }
+    .task button {
+      padding: 6px 10px;
+      margin-left: 5px;
+      font-size: 13px;
+    }
+    .complete { background: #28a745; color: white; }
+    .edit { background: #ff9800; color: white; }
+    .delete { background: #dc3545; color: white; }
+  </style>
+</head>
+<body>
+  <div class="overlay"></div>
+  <div class="container">
+    <h2>To-Do App</h2>
+
+    <input type="text" id="taskInput" placeholder="Enter a task">
+    <label>Start Date</label>
+    <input type="date" id="startDate">
+    <div>
+      <button class="save" onclick="saveTask()">💾 Save Task</button>
+      <button class="view" onclick="toggleView()">📋 View Tasks</button>
+    </div>
+
+  
+    <div id="taskList" style="display:none; margin-top:20px;"></div>
+  </div>
+
+  <script>
+    function saveTask() {
+      const taskInput = document.getElementById("taskInput").value;
+      const startDate = document.getElementById("startDate").value;
+      if (!taskInput) {
+        alert("⚠ Please enter a task!");
+        return;
+      }
+      let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+      tasks.push({ task: taskInput, start: startDate, completed: false });
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+      alert("✅ Task Saved!");
+      document.getElementById("taskInput").value = "";
+      document.getElementById("startDate").value = "";
+    }
+
+    function loadTasks() {
+      let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+      const taskList = document.getElementById("taskList");
+      taskList.innerHTML = "";
+
+      tasks.forEach((task, index) => {
+        let taskDiv = document.createElement("div");
+        taskDiv.className = "task" + (task.completed ? " completed" : "");
+
+        let taskText = document.createElement("span");
+        taskText.textContent = `${task.task} ${task.start ? "(📅 " + task.start + ")" : ""}`;
+
+        let btns = document.createElement("div");
+
+        let completeBtn = document.createElement("button");
+        completeBtn.textContent = "✓";
+        completeBtn.className = "complete";
+        completeBtn.onclick = () => {
+          tasks[index].completed = !tasks[index].completed;
+          localStorage.setItem("tasks", JSON.stringify(tasks));
+          loadTasks();
+        };
+
+        let editBtn = document.createElement("button");
+        editBtn.textContent = "✎";
+        editBtn.className = "edit";
+        editBtn.onclick = () => {
+          const newTask = prompt("Edit task:", tasks[index].task);
+          if (newTask !== null) {
+            tasks[index].task = newTask;
+            localStorage.setItem("tasks", JSON.stringify(tasks));
+            loadTasks();
+          }
+        };
+
+        let deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "✕";
+        deleteBtn.className = "delete";
+        deleteBtn.onclick = () => {
+          tasks.splice(index, 1);
+          localStorage.setItem("tasks", JSON.stringify(tasks));
+          loadTasks();
+        };
+
+        btns.append(completeBtn, editBtn, deleteBtn);
+        taskDiv.append(taskText, btns);
+        taskList.append(taskDiv);
+      });
+    }
+
+    function toggleView() {
+      const taskList = document.getElementById("taskList");
+      if (taskList.style.display === "none") {
+        loadTasks();
+        taskList.style.display = "block";
+      } else {
+        taskList.style.display = "none";
+      }
+    }
+  </script>
+</body>
+</html>
